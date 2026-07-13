@@ -8,37 +8,74 @@ class View(ft.UserControl):
         self._page = page
         self._page.title = "Template application using MVC and DAO"
         self._page.horizontal_alignment = 'CENTER'
-        self._page.theme_mode = ft.ThemeMode.DARK
+        self._page.theme_mode = ft.ThemeMode.LIGHT
         # controller (it is not initialized. Must be initialized in the main, after the controller is created)
         self._controller = None
         # graphical elements
+        #titolo
         self._title = None
-        self.txt_name = None
-        self.btn_hello = None
-        self.txt_result = None
-        self.txt_container = None
+        #riga 1
+        self._txtCompAeree = None
+        self._btn_analizzai_aeroporti  = None
+        #riga 2
+        self.dd_apart = None
+        self._btn_aeroporti_adiacenti=None
+
+        #riga 3
+        self._txtfld_Maxntrat=None
+        self.dd_adest  = None
+        self._btn_test_connessione  = None
+
 
     def load_interface(self):
         # title
-        self._title = ft.Text("Hello World", color="blue", size=24)
+        self._title = ft.Text("FlightDelays", color="blue", size=24)
         self._page.controls.append(self._title)
+        #=====================================================================================================
 
-        #ROW with some controls
-        # text field for the name
-        self.txt_name = ft.TextField(
-            label="name",
-            width=200,
-            hint_text="Insert a your name"
+        #riga 1
+
+        self._txtCompAeree = ft.TextField(
+            label="inserisci un numero di compagnie aeree",
+
         )
 
-        # button for the "hello" reply
-        self.btn_hello = ft.ElevatedButton(text="Hello", on_click=self._controller.handle_hello)
-        row1 = ft.Row([self.txt_name, self.btn_hello],
-                      alignment=ft.MainAxisAlignment.CENTER)
-        self._page.controls.append(row1)
+        self._btn_analizzai_aeroporti = ft.ElevatedButton(text="Cerca",color="orange", on_click=self._controller.creaGrafo)
 
-        # List View where the reply is printed
+        row1 = ft.Row([ft.Container(width=350),
+                       ft.Container(self._txtCompAeree, width=350),
+                       ft.Container(self._btn_analizzai_aeroporti,width=350 )],
+                      alignment=ft.MainAxisAlignment.CENTER)
+
+        #=====================================================================================================
+
+        #riga 2
+
+        self.dd_apart = ft.Dropdown(label="inserisci aereoporto di partenza", disabled=True)
+        self._btn_aeroporti_adiacenti = ft.ElevatedButton(text="Cerca",color="orange", on_click=self._controller.calcolaVicini)
+        row2=ft.Row([ft.Container(width=350),
+                     ft.Container(self.dd_apart,width=350),
+                     ft.Container(self._btn_aeroporti_adiacenti ,width=350)],
+                    alignment=ft.MainAxisAlignment.CENTER)
+
+        #=====================================================================================================
+
+        #riga 3
+
+        self._txtfld_Maxntrat=ft.TextField(label="inserisci il numero massimo di tratte ", color="orange")
+        self.dd_adest  = ft.Dropdown(label="inserisci aereoporto di arrivo",disabled=True)
+        self._btn_test_connessione  = ft.ElevatedButton(text="Test Connessione",disabled=True,on_click=self._controller.TestConnessione)
+        row3=ft.Row([ft.Container(self._txtfld_Maxntrat,width=350),
+                     ft.Container(self.dd_adest ,width=350),
+                     ft.Container(self._btn_test_connessione,width=350)],
+                    alignment=ft.MainAxisAlignment.CENTER)
+
+        #=====================================================================================================
+        #list view
         self.txt_result = ft.ListView(expand=1, spacing=10, padding=20, auto_scroll=True)
+        self._page.controls.append(row1)
+        self._page.controls.append(row2)
+        self._page.controls.append(row3)
         self._page.controls.append(self.txt_result)
         self._page.update()
 
