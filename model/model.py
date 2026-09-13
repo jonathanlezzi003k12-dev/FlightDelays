@@ -18,6 +18,8 @@ class Model:
             self._idMapAeroporto[n.ID]=n
         #===========================
         #RICORSIONE
+        self._bestCammino=[]
+        self._bestScore=0
 
 
 
@@ -82,8 +84,44 @@ class Model:
             path.insert(0,dictOfPredecessors[path[0]])
 
         path=nx.shortest_path(v0,v1)
+        return path
+
+    #ricorsione
+    def getCamminoOttimo(self,v0,v1,t):
+        self._bestCammino=[]
+        self._bestScore=0
+        parziale=[v0]
+        self._ricorsione(parziale,v1,t)
 
 
+    def _ricorsione(self,parziale,v1,t):#devo avere una condizione di ottimalità e di terminazione separate
+        #-verifico se parziale è una soluzione valida e in caso la salvo
+        #PARZIALE è UNA SOLUZIONE SE L'ULTIMO ELEMENT E IL VERTICE IN CUI IO DEVO ANDARE
+        if parziale[-1]==v1:#potenzialmente è una soluzione accettabile
+            if self._getScore(parziale)>self._bestScore:
+                #se entrambi le soluzioni sono vere me le salvo
+                self._bestCammino=copy.deepcopy(parziale)
+                self._bestScore=self._getScore(parziale)
+
+        #-verifico se ha senso continuare ad aggiungere elemnti in parziale
+        if len(parziale)==t+1: #allora parziale ha già raggiunto il numero massimo di tratte
+            return
+        #se l'if è falso allora posso aggiungere un altro nodo
+        #-se non sono uscito espando parziale e faccio riorsione di nuovo con bcktracking
+        for n in self._graph.neighbors(parziale[-1]):
+            #assicuriamoci di non ripassare due volte nello stesso nodo
+            if n not in parziale:
+                #se il mio nodo non è in parziale allora lo posso aggiungere
+                parziale.append(n)
+                self._ricorsione(parziale, v1,t)
+                parziale.pop()
+
+    def _getScore(self,parziale):
+        #deve sommare il peso negli archi
+        sumPesi=0
+        for i in range(0,len(parziale)-1):
+            sumPesi+=self._graph[i][i+1]["weight"]
+            return sumPesi
 
 
 
